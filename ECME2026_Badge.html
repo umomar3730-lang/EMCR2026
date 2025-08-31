@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>ECME2026 – A4 Fold Badge Printer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --primary:#0f172a; --accent:#0369a1; }
+    html,body{height:100%;margin:0;background:#f5f7fb;color:#111}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif}
+    header.controls{position:sticky;top:0;background:white;border-bottom:1px solid #e5e7eb;padding:12px;z-index:10}
+    header.controls h1{margin:0 0 8px 0;font-size:18px}
+    form#f{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end}
+    form#f .col-span-2{grid-column:span 2}
+    form#f label{font-size:12px;color:#374151}
+    form#f input, form#f select, form#f textarea{width:100%;padding:8px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+    form#f button{padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+    form#f button.secondary{background:#111827}
+    .wrap{max-width:210mm;margin:16px auto}
+    .sheet{width:210mm;height:297mm;background:white;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+    .fold-line{position:absolute;left:0;right:0;top:calc(50% - .5px);height:1px;border-top:2px dashed #cbd5e1}
+    .half{height:50%;padding:14mm 15mm;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;gap:10mm}
+    .brand{grid-column:1/span 2;display:flex;justify-content:space-between;align-items:center}
+    .brand .left{display:flex;gap:10px;align-items:center}
+    .brand .mark{width:46px;height:46px;border-radius:10px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0f172a}
+    .brand .title{font-size:14px;font-weight:700;color:#0f172a;line-height:1.1}
+    .brand .subtitle{font-size:11px;color:#334155}
+    .badge{grid-column:1/span 1;display:flex;flex-direction:column;justify-content:center}
+    .name{font-size:34px;line-height:1.05;font-weight:900;color:var(--primary)}
+    .line{font-size:16px;color:#111827;margin-top:4px}
+    .muted{color:#334155}
+    .role{margin-top:8px;font-weight:700;color:#0b4f79}
+    .qr{grid-column:2/span 1;display:flex;align-items:center;justify-content:center}
+    #qrTop,#qrBottom{width:38mm;height:38mm;border:1px solid #e5e7eb;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .code{grid-column:1/span 2;text-align:center;font-weight:900;font-size:22px;letter-spacing:1px;background:#eef6ff;border-radius:12px;padding:8px 12px;color:#0b4f79}
+    @media print{ header.controls,.help{display:none !important} body{background:white} .wrap{margin:0} .sheet{border:0;box-shadow:none} }
+  </style>
+</head>
+<body>
+  <header class="controls">
+    <h1>ECME2026 – A4 Fold Badge Printer</h1>
+    <form id="f">
+      <div><label>Full name</label><input id="iName" placeholder="e.g., Dr. Sara Al Ali" /></div>
+      <div><label>Organization</label><input id="iOrg" placeholder="e.g., UAEU / NIHS" /></div>
+      <div><label>Position</label><input id="iPos" placeholder="e.g., Program Director" /></div>
+      <div><label>Role in Medical Education</label><input id="iRole" placeholder="e.g., Program Director" /></div>
+      <div><label>Record ID (number)</label><input id="iRID" type="number" min="1" step="1" placeholder="e.g., 123" /></div>
+      <div><label>Survey URL or Access Code</label><input id="iURL" placeholder="https://... or will auto-build from acode" /></div>
+      <div class="col-span-2"><label>Conference title (shown on badge)</label><input id="iTitle" value="Emirati Conference on Medical Education 2026 (ECME2026)" /></div>
+      <div><label>Prefix</label><input id="iPrefix" value="ECME2026-" /></div>
+      <div><label>Pad length</label><input id="iPad" type="number" value="6" /></div>
+      <div><button type="button" id="btnPreview">Preview Badge</button></div>
+      <div><button type="button" class="secondary" onclick="window.print()">Print</button></div>
+    </form>
+  </header>
+
+  <div class="wrap">
+    <div class="sheet" id="sheet">
+      <div class="fold-line"></div>
+      <section class="half" aria-label="top">
+        <div class="brand">
+          <div class="left">
+            <div class="mark">EC</div>
+            <div>
+              <div class="title" id="tTitleTop">Emirati Conference on Medical Education 2026 (ECME2026)</div>
+              <div class="subtitle">United Arab Emirates University • National Institute for Health Specialties</div>
+            </div>
+          </div>
+          <img id="logoRightTop" alt="NIHS / UAEU logo" style="height:28px;opacity:.85" src="" />
+        </div>
+        <div class="badge">
+          <div class="name" id="tNameTop">Name Surname</div>
+          <div class="line" id="tOrgTop">Organization / Institution</div>
+          <div class="line muted" id="tPosTop">Position</div>
+          <div class="role" id="tRoleTop">Role in Medical Education</div>
+        </div>
+        <div class="qr"><div id="qrTop"></div></div>
+        <div class="code" id="tCodeTop">ECME2026-000123</div>
+      </section>
+
+      <section class="half" aria-label="bottom">
+        <div class="brand">
+          <div class="left">
+            <div class="mark">EC</div>
+            <div>
+              <div class="title" id="tTitleBottom">Emirati Conference on Medical Education 2026 (ECME2026)</div>
+              <div class="subtitle">United Arab Emirates University • National Institute for Health Specialties</div>
+            </div>
+          </div>
+          <img id="logoRightBottom" alt="NIHS / UAEU logo" style="height:28px;opacity:.85" src="" />
+        </div>
+        <div class="badge">
+          <div class="name" id="tNameBottom">Name Surname</div>
+          <div class="line" id="tOrgBottom">Organization / Institution</div>
+          <div class="line muted" id="tPosBottom">Position</div>
+          <div class="role" id="tRoleBottom">Role in Medical Education</div>
+        </div>
+        <div class="qr"><div id="qrBottom"></div></div>
+        <div class="code" id="tCodeBottom">ECME2026-000123</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const REDCAP_SURVEY_BASE = "https://YOUR-REDCAP-DOMAIN/surveys/?s=";
+    function setBoth(idBase, text){const t=document.getElementById(idBase+'Top');const b=document.getElementById(idBase+'Bottom');if(t)t.textContent=text||'';if(b)b.textContent=text||'';}
+    function buildCode(prefix, rid, padLen){const n=String(parseInt(rid||0,10));const padded=n.padStart(parseInt(padLen||6,10),'0');return String(prefix||'ECME2026-')+padded;}
+    function setCode(code){document.getElementById('tCodeTop').textContent=code;document.getElementById('tCodeBottom').textContent=code;}
+    function makeQR(el, text){const size=300;const url='https://chart.googleapis.com/chart?cht=qr&chs='+size+'x'+size+'&chl='+encodeURIComponent(text||'');el.innerHTML='';const img=new Image();img.alt='QR';img.width=180;img.height=180;img.src=url;el.appendChild(img);}
+    function setQR(text){makeQR(document.getElementById('qrTop'),text);makeQR(document.getElementById('qrBottom'),text);}
+    function applyFromForm(){const name=document.getElementById('iName').value.trim();const org=document.getElementById('iOrg').value.trim();const pos=document.getElementById('iPos').value.trim();const role=document.getElementById('iRole').value.trim();const rid=document.getElementById('iRID').value.trim();const url=document.getElementById('iURL').value.trim();const title=document.getElementById('iTitle').value.trim();const prefix=document.getElementById('iPrefix').value.trim();const pad=document.getElementById('iPad').value.trim();setBoth('tTitle',title||'Emirati Conference on Medical Education 2026 (ECME2026)');setBoth('tName',name||'');setBoth('tOrg',org||'');setBoth('tPos',pos||'');setBoth('tRole',role||'');const code=buildCode(prefix,rid,pad);setCode(code);setQR(url||'');}
+    function readQuery(){const q=new URLSearchParams(location.search);if(q.has('name'))document.getElementById('iName').value=q.get('name');if(q.has('org'))document.getElementById('iOrg').value=q.get('org');if(q.has('pos'))document.getElementById('iPos').value=q.get('pos');if(q.has('role'))document.getElementById('iRole').value=q.get('role');if(q.has('record'))document.getElementById('iRID').value=q.get('record');if(q.has('title'))document.getElementById('iTitle').value=q.get('title');if(q.has('prefix'))document.getElementById('iPrefix').value=q.get('prefix');if(q.has('pad'))document.getElementById('iPad').value=q.get('pad');let link="";if(q.has('url'))link=q.get('url');else if(q.has('acode'))link=REDCAP_SURVEY_BASE+q.get('acode');if(link)document.getElementById('iURL').value=link;applyFromForm();}
+    document.getElementById('btnPreview').addEventListener('click',applyFromForm);window.addEventListener('load',readQuery);
+  </script>
+
+  <div class="wrap help">
+    <p><strong>How to use:</strong></p>
+    <ol>
+      <li>Open with a prefilled link or type details above, press <strong>Preview Badge</strong>.</li>
+      <li>Print A4, portrait, 100% scale; fold along the dashed line.</li>
+      <li>Code shows as ECME2026-000123 (zero‑padded from Record ID).</li>
+    </ol>
+    <p>Prefill example:<br>
+      <code>?name=Dr.%20Sara%20Al%20Ali&org=UAEU&pos=Program%20Director&role=Program%20Director&record=123&acode=ABC123</code>
+    </p>
+  </div>
+</body>
+</html>
